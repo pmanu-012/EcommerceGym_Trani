@@ -54,7 +54,7 @@ public class PedidosController : ControllerBase
         var pedido = new Pedido
         {
             IdUsuario = UsuarioId,
-            Fecha = DateTime.Now,
+            Fecha = Reloj.Ahora,
             Estado = EstadoPedido.Pendiente,
             Calle = dto.Calle.Trim(),
             Numero = dto.Numero.Trim(),

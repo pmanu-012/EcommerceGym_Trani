@@ -78,7 +78,7 @@ public class IngresosController : ControllerBase
 
         var ingreso = new IngresoMercaderia
         {
-            Fecha = DateTime.Now,
+            Fecha = Reloj.Ahora,
             Observacion = string.IsNullOrWhiteSpace(dto.Observacion) ? null : dto.Observacion.Trim(),
             IdUsuario = UsuarioId,
             Detalles = lineas.Select(l => new DetalleIngreso

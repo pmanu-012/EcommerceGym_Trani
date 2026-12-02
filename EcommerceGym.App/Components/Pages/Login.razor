@@ -18,6 +18,10 @@
                 @onclick="() => CambiarModo(false)">
             Registro
         </button>
+        @if (aviso is not null)
+        {
+            <div class="alert alert-warning">@aviso</div>
+        }
     </div>
 
     @if (modoLogin)
@@ -118,4 +122,12 @@
     }
 
     private void Volver() => Nav.NavigateTo("/");
+
+    private string? aviso;
+
+    protected override void OnInitialized()
+    {
+        aviso = Auth.AvisoSesion;
+        Auth.AvisoSesion = null;
+    }
 }

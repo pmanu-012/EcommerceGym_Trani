@@ -14,15 +14,18 @@ public class AuthService : AuthenticationStateProvider
     private readonly TokenStore _store;
     private Task? _init;
 
-    public AuthService(HttpClient http, TokenStore store)
+    public AuthService(HttpClient http, TokenStore store, SesionEventos eventos)
     {
         _http = http;
         _store = store;
+        eventos.Expirada += () => _ = SesionVencidaAsync();
     }
 
     public AuthResponseDto? Sesion { get; private set; }
     public bool EstaAutenticado => Sesion is not null;
     public bool EsAdmin => Sesion?.Rol == "Administrador";
+    // Aviso para el login cuando la sesión se cerró sola
+    public string? AvisoSesion { get; set; }
 
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
@@ -74,7 +77,10 @@ public class AuthService : AuthenticationStateProvider
         try
         {
             var sesion = JsonSerializer.Deserialize<AuthResponseDto>(json);
-            if (sesion is not null) AplicarSesion(sesion);
+            if (sesion is null || TokenVencido(sesion.Token))
+                _store.Borrar();
+            else
+                AplicarSesion(sesion);
         }
         catch (JsonException)
         {
@@ -105,5 +111,34 @@ public class AuthService : AuthenticationStateProvider
         }, "jwt");
 
         return new ClaimsPrincipal(identity);
+    }
+    private async Task SesionVencidaAsync()
+    {
+        if (Sesion is null) return;   // ya estaba cerrada
+
+        AvisoSesion = "Tu sesión venció o tu cuenta fue dada de baja. Iniciá sesión de nuevo.";
+        await LogoutAsync();
+    }
+
+    // Lee la fecha de vencimiento ("exp") del propio token, sin consultar a la API
+    private static bool TokenVencido(string token)
+    {
+        try
+        {
+            var partes = token.Split('.');
+            if (partes.Length != 3) return true;
+
+            var payload = partes[1].Replace('-', '+').Replace('_', '/');
+            payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
+
+            using var doc = JsonDocument.Parse(Convert.FromBase64String(payload));
+            if (!doc.RootElement.TryGetProperty("exp", out var exp)) return true;
+
+            return DateTimeOffset.FromUnixTimeSeconds(exp.GetInt64()) <= DateTimeOffset.UtcNow;
+        }
+        catch
+        {
+            return true;
+        }
     }
 }

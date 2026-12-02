@@ -4,6 +4,7 @@ using EcommerceGym.Shared.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Controllers;
 
@@ -24,7 +25,7 @@ public class EstadisticasController : ControllerBase
     {
         umbralStock = Math.Clamp(umbralStock, 0, 1000);
 
-        var hoy = DateTime.Now.Date;
+        var hoy = Reloj.Ahora.Date;
         var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
 
         // Ventas = pedidos ya confirmados (confirmado, enviado o entregado)

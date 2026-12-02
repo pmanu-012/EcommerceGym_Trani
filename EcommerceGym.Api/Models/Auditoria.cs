@@ -1,6 +1,7 @@
 ﻿using EcommerceGym.Shared.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Models
 {
@@ -12,7 +13,7 @@ namespace EcommerceGym.Api.Models
         [MaxLength(100)]
         public string Entidad { get; set; } = string.Empty;
         public int IdRegistro { get; set; }
-        public DateTime Fecha { get; set; } = DateTime.Now;
+        public DateTime Fecha { get; set; } = Reloj.Ahora;
         public string? ValorAnterior { get; set; }
         public string? ValorNuevo { get; set; }
 

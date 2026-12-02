@@ -20,7 +20,7 @@ public class AuditoriaService
             Accion = accion,
             Entidad = entidad,
             IdRegistro = idRegistro,
-            Fecha = DateTime.Now,
+            Fecha = Reloj.Ahora,
             ValorAnterior = anterior is null ? null : JsonSerializer.Serialize(anterior),
             ValorNuevo = nuevo is null ? null : JsonSerializer.Serialize(nuevo)
         });

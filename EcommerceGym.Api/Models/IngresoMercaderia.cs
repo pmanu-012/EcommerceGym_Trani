@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Models
 {
@@ -7,7 +8,7 @@ namespace EcommerceGym.Api.Models
     {
         [Key] 
         public int IdIngreso { get; set; }
-        public DateTime Fecha { get; set; } = DateTime.Now;
+        public DateTime Fecha { get; set; } = Reloj.Ahora;
         [MaxLength(500)] 
         public string? Observacion { get; set; }
 

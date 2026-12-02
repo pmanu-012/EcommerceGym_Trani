@@ -8,6 +8,7 @@ using EcommerceGym.Shared.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Controllers;
 
@@ -81,7 +82,7 @@ public class ResenasProductoController : ControllerBase
             IdUsuario = UsuarioId,
             Calificacion = dto.Calificacion,
             Comentario = dto.Comentario.Trim(),
-            Fecha = DateTime.Now
+            Fecha = Reloj.Ahora
         };
 
         _db.ResenasProducto.Add(resena);

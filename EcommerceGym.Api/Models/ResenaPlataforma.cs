@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Models
 {
@@ -11,7 +12,7 @@ namespace EcommerceGym.Api.Models
         public int Calificacion { get; set; }
         [MaxLength(1000)] 
         public string Comentario { get; set; } = string.Empty;
-        public DateTime Fecha { get; set; } = DateTime.Now;
+        public DateTime Fecha { get; set; } = Reloj.Ahora;
 
         public int IdUsuario { get; set; }
         [ForeignKey(nameof(IdUsuario))]

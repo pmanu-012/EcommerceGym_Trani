@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using EcommerceGym.Shared.Enums;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Models
 {
@@ -8,7 +9,7 @@ namespace EcommerceGym.Api.Models
     {
         [Key] 
         public int IdPedido { get; set; }
-        public DateTime Fecha { get; set; } = DateTime.Now;
+        public DateTime Fecha { get; set; } = Reloj.Ahora;
         public EstadoPedido Estado { get; set; } = EstadoPedido.Pendiente;
         [Column(TypeName = "decimal(18,2)")] 
         public decimal Total { get; set; }

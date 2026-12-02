@@ -27,7 +27,12 @@ namespace EcommerceGym.App
             builder.Services.AddSingleton<TokenStore>();
             builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthService>());
-            builder.Services.AddSingleton(new HttpClient { BaseAddress = new Uri(ApiConfig.BaseUrl) });
+            builder.Services.AddSingleton<SesionEventos>();
+            builder.Services.AddSingleton(sp => new HttpClient(new SesionHandler(sp.GetRequiredService<SesionEventos>()))
+            {
+                BaseAddress = new Uri(ApiConfig.BaseUrl),
+                Timeout = TimeSpan.FromSeconds(45)   // margen para el arranque lento de Somee
+            });
             builder.Services.AddScoped<ProductoService>();
             builder.Services.AddSingleton<CategoriaService>();
             builder.Services.AddSingleton<CarritoService>();

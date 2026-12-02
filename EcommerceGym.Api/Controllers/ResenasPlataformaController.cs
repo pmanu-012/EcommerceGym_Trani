@@ -6,6 +6,7 @@ using EcommerceGym.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using EcommerceGym.Api.Services;
 
 namespace EcommerceGym.Api.Controllers;
 
@@ -69,7 +70,7 @@ public class ResenasPlataformaController : ControllerBase
             IdUsuario = UsuarioId,
             Calificacion = dto.Calificacion,
             Comentario = dto.Comentario.Trim(),
-            Fecha = DateTime.Now
+            Fecha = Reloj.Ahora
         };
 
         _db.ResenasPlataforma.Add(resena);

@@ -51,6 +51,13 @@ public class PedidosController : ControllerBase
                 });
         }
 
+        var localidad = await _db.Localidades
+             .Include(l => l.Provincia)
+             .FirstOrDefaultAsync(l => l.IdLocalidad == dto.IdLocalidad);
+
+        if (localidad is null)
+            return BadRequest(new { mensaje = "La localidad seleccionada no existe." });
+
         var pedido = new Pedido
         {
             IdUsuario = UsuarioId,
@@ -58,9 +65,8 @@ public class PedidosController : ControllerBase
             Estado = EstadoPedido.Pendiente,
             Calle = dto.Calle.Trim(),
             Numero = dto.Numero.Trim(),
-            Ciudad = dto.Ciudad.Trim(),
-            Provincia = dto.Provincia.Trim(),
-            CodigoPostal = dto.CodigoPostal.Trim(),
+            Localidad = localidad,
+            CodigoPostal = dto.CodigoPostal.Trim().ToUpperInvariant(),
             CostoEnvio = Tienda.CostoEnvio,
             Detalles = items.Select(i => new DetallePedido
             {
@@ -109,6 +115,7 @@ public class PedidosController : ControllerBase
         var pedido = await _db.Pedidos
             .AsNoTracking()
             .Include(p => p.Detalles).ThenInclude(d => d.Producto)
+            .Include(p => p.Localidad).ThenInclude(l => l.Provincia)
             .FirstOrDefaultAsync(p => p.IdPedido == id && (esAdmin || p.IdUsuario == UsuarioId));
 
         if (pedido is null)
@@ -153,6 +160,7 @@ public class PedidosController : ControllerBase
     {
         var pedido = await _db.Pedidos
             .Include(p => p.Detalles).ThenInclude(d => d.Producto)
+            .Include(p => p.Localidad).ThenInclude(l => l.Provincia)
             .FirstOrDefaultAsync(p => p.IdPedido == id);
 
         if (pedido is null)
@@ -197,8 +205,8 @@ public class PedidosController : ControllerBase
         CostoEnvio = p.CostoEnvio,
         Calle = p.Calle,
         Numero = p.Numero,
-        Ciudad = p.Ciudad,
-        Provincia = p.Provincia,
+        Ciudad = p.Localidad.Nombre,
+        Provincia = p.Localidad.Provincia.Nombre,
         CodigoPostal = p.CodigoPostal,
         Items = p.Detalles.Select(d => new PedidoItemDto
         {

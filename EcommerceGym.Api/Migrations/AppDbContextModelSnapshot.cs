@@ -223,6 +223,42 @@ namespace EcommerceGym.Api.Migrations
                     b.ToTable("IngresosMercaderia");
                 });
 
+            modelBuilder.Entity("EcommerceGym.Api.Models.Localidad", b =>
+                {
+                    b.Property<int>("IdLocalidad")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdLocalidad"));
+
+                    b.Property<string>("CodigoGeoref")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Departamento")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("IdProvincia")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .UseCollation("Latin1_General_CI_AI");
+
+                    b.HasKey("IdLocalidad");
+
+                    b.HasIndex("CodigoGeoref")
+                        .IsUnique();
+
+                    b.HasIndex("IdProvincia", "Nombre");
+
+                    b.ToTable("Localidades");
+                });
+
             modelBuilder.Entity("EcommerceGym.Api.Models.Pedido", b =>
                 {
                     b.Property<int>("IdPedido")
@@ -235,11 +271,6 @@ namespace EcommerceGym.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("Ciudad")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("CodigoPostal")
                         .IsRequired()
@@ -257,6 +288,9 @@ namespace EcommerceGym.Api.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("IdLocalidad")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdUsuario")
                         .HasColumnType("int");
 
@@ -265,15 +299,12 @@ namespace EcommerceGym.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("Provincia")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("IdPedido");
+
+                    b.HasIndex("IdLocalidad");
 
                     b.HasIndex("IdUsuario");
 
@@ -374,6 +405,32 @@ namespace EcommerceGym.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("ProductoGruposMusculares");
+                });
+
+            modelBuilder.Entity("EcommerceGym.Api.Models.Provincia", b =>
+                {
+                    b.Property<int>("IdProvincia")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdProvincia"));
+
+                    b.Property<string>("CodigoGeoref")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("IdProvincia");
+
+                    b.HasIndex("CodigoGeoref")
+                        .IsUnique();
+
+                    b.ToTable("Provincias");
                 });
 
             modelBuilder.Entity("EcommerceGym.Api.Models.ResenaPlataforma", b =>
@@ -610,13 +667,32 @@ namespace EcommerceGym.Api.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("EcommerceGym.Api.Models.Localidad", b =>
+                {
+                    b.HasOne("EcommerceGym.Api.Models.Provincia", "Provincia")
+                        .WithMany("Localidades")
+                        .HasForeignKey("IdProvincia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Provincia");
+                });
+
             modelBuilder.Entity("EcommerceGym.Api.Models.Pedido", b =>
                 {
+                    b.HasOne("EcommerceGym.Api.Models.Localidad", "Localidad")
+                        .WithMany()
+                        .HasForeignKey("IdLocalidad")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("EcommerceGym.Api.Models.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("IdUsuario")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Localidad");
 
                     b.Navigation("Usuario");
                 });
@@ -742,6 +818,11 @@ namespace EcommerceGym.Api.Migrations
                     b.Navigation("ProductoDisciplinas");
 
                     b.Navigation("ProductoGruposMusculares");
+                });
+
+            modelBuilder.Entity("EcommerceGym.Api.Models.Provincia", b =>
+                {
+                    b.Navigation("Localidades");
                 });
 #pragma warning restore 612, 618
         }

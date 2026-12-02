@@ -1447,3 +1447,50 @@ html, body {
     border-radius: 10px;
     resize: vertical;
 }
+
+/* Selector de localidad */
+.sugerencias {
+    display: flex;
+    flex-direction: column;
+    margin-top: .35rem;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #d5d8dd;
+    border-radius: 10px;
+}
+
+    .sugerencias button {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: .5rem;
+        padding: .65rem .8rem;
+        background: none;
+        border: 0;
+        border-top: 1px solid #eee;
+        text-align: left;
+        color: var(--carbon);
+    }
+
+        .sugerencias button:first-child {
+            border-top: 0;
+        }
+
+        .sugerencias button:active {
+            background: var(--hueso);
+        }
+
+    .sugerencias small, .localidad-elegida small {
+        color: var(--gris-texto);
+    }
+
+.localidad-elegida {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    background: #fff;
+    border: 1px solid #d5d8dd;
+    border-radius: 10px;
+    padding: .45rem .8rem;
+}

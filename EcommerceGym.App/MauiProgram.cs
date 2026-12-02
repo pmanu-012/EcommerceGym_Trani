@@ -39,6 +39,7 @@ namespace EcommerceGym.App
             builder.Services.AddScoped<PedidoService>();
             builder.Services.AddScoped<AdminService>();
             builder.Services.AddScoped<ResenaService>();
+            builder.Services.AddSingleton<UbicacionService>();
             return builder.Build();
         }
     }

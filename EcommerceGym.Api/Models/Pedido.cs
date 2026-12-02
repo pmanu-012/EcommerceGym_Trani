@@ -19,16 +19,15 @@ namespace EcommerceGym.Api.Models
         public string Calle { get; set; } = string.Empty;
         [MaxLength(20)] 
         public string Numero { get; set; } = string.Empty;
-        [MaxLength(100)] 
-        public string Ciudad { get; set; } = string.Empty;
-        [MaxLength(100)] 
-        public string Provincia { get; set; } = string.Empty;
         [MaxLength(20)] 
         public string CodigoPostal { get; set; } = string.Empty;
 
         public int IdUsuario { get; set; }
         [ForeignKey(nameof(IdUsuario))]
         public Usuario Usuario { get; set; } = null!;
+        public int IdLocalidad { get; set; }
+        [ForeignKey(nameof(IdLocalidad))] 
+        public Localidad Localidad { get; set; } = null!;
         public List<DetallePedido> Detalles { get; set; } = new();
     }
 }

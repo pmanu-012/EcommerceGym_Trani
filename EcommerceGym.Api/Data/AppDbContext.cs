@@ -24,6 +24,8 @@ public class AppDbContext : DbContext
     public DbSet<IngresoMercaderia> IngresosMercaderia => Set<IngresoMercaderia>();
     public DbSet<DetalleIngreso> DetallesIngreso => Set<DetalleIngreso>();
     public DbSet<Auditoria> Auditorias => Set<Auditoria>();
+    public DbSet<Provincia> Provincias => Set<Provincia>();
+    public DbSet<Localidad> Localidades => Set<Localidad>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,5 +47,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Producto>().Property(p => p.Uso).HasConversion<string>().HasMaxLength(20);
         modelBuilder.Entity<Producto>().Property(p => p.Material).HasConversion<string>().HasMaxLength(20);
         modelBuilder.Entity<Auditoria>().Property(a => a.Accion).HasConversion<string>().HasMaxLength(20);
+
+        modelBuilder.Entity<Provincia>().HasIndex(p => p.CodigoGeoref).IsUnique();
+        modelBuilder.Entity<Localidad>().HasIndex(l => l.CodigoGeoref).IsUnique();
+        modelBuilder.Entity<Localidad>().HasIndex(l => new { l.IdProvincia, l.Nombre }); 
+        //indice compuesto para que no se repita el nombre de localidad dentro de la misma provincia
+
+        // Búsqueda sin distinguir mayúsculas ni tildes: "rio cuarto" encuentra "Río Cuarto"
+        modelBuilder.Entity<Localidad>().Property(l => l.Nombre).UseCollation("Latin1_General_CI_AI");
     }
 }

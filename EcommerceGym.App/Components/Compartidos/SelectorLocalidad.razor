@@ -1,0 +1,84 @@
+﻿@inject UbicacionService Ubicaciones
+
+@if (Seleccionada is not null)
+{
+    <div class="localidad-elegida">
+        <span>@Seleccionada.Nombre <small>@Seleccionada.Departamento</small></span>
+        <button type="button" class="btn-link" @onclick="Cambiar">Cambiar</button>
+    </div>
+}
+else
+{
+    <input type="search"
+           placeholder="@(IdProvincia == 0 ? "Primero elegí la provincia" : "Escribí al menos 2 letras...")"
+           disabled="@(IdProvincia == 0)"
+           @bind="texto" @bind:event="oninput" @bind:after="Buscar" />
+
+    @if (sugerencias is { Count: > 0 })
+    {
+        <div class="sugerencias">
+            @foreach (var l in sugerencias)
+            {
+                <button type="button" @onclick="() => Elegir(l)">
+                    <span>@l.Nombre</span>
+                    @if (!string.IsNullOrEmpty(l.Departamento))
+                    {
+                        <small>@l.Departamento</small>
+                    }
+                </button>
+            }
+        </div>
+    }
+    else if (sinResultados)
+    {
+        <p class="vacio-chico">No encontramos localidades con ese nombre.</p>
+    }
+}
+
+@code {
+    [Parameter] public int IdProvincia { get; set; }
+    [Parameter] public LocalidadDto? Seleccionada { get; set; }
+    [Parameter] public EventCallback<LocalidadDto?> SeleccionadaChanged { get; set; }
+
+    private string texto = string.Empty;
+    private List<LocalidadDto>? sugerencias;
+    private bool sinResultados;
+    private int busqueda;   // permite descartar respuestas de búsquedas anteriores
+
+    private async Task Buscar()
+    {
+        var actual = ++busqueda;
+        sinResultados = false;
+
+        if (IdProvincia == 0 || texto.Trim().Length < 2)
+        {
+            sugerencias = null;
+            return;
+        }
+
+        await Task.Delay(300);              // espera a que termine de escribir
+        if (actual != busqueda) return;
+
+        try
+        {
+            var resultado = await Ubicaciones.BuscarLocalidadesAsync(IdProvincia, texto.Trim());
+            if (actual != busqueda) return;
+
+            sugerencias = resultado;
+            sinResultados = resultado.Count == 0;
+        }
+        catch (Exception)
+        {
+            sugerencias = null;
+        }
+    }
+
+    private async Task Elegir(LocalidadDto localidad)
+    {
+        texto = string.Empty;
+        sugerencias = null;
+        await SeleccionadaChanged.InvokeAsync(localidad);
+    }
+
+    private async Task Cambiar() => await SeleccionadaChanged.InvokeAsync(null);
+}

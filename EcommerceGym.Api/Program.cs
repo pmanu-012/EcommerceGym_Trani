@@ -22,20 +22,25 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<AuditoriaService>();
+builder.Services.AddHttpClient<GeorefService>(c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["Georef:BaseUrl"] ?? "https://apis.datos.gob.ar/georef/api/v2.0/");
+    c.Timeout = TimeSpan.FromSeconds(60);
+});
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
      .AddJwtBearer(options =>
      {
-    options.TokenValidationParameters = new TokenValidationParameters
-             {
-        ValidateIssuer = true,
-ValidateAudience = true,
-ValidateLifetime = true,
-ValidateIssuerSigningKey = true,
-ValidIssuer = builder.Configuration["Jwt:Issuer"],
-ValidAudience = builder.Configuration["Jwt:Audience"],
-IssuerSigningKey = new SymmetricSecurityKey(
-Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
-ClockSkew = TimeSpan.Zero
+         options.TokenValidationParameters = new TokenValidationParameters
+         {
+             ValidateIssuer = true,
+             ValidateAudience = true,
+             ValidateLifetime = true,
+             ValidateIssuerSigningKey = true,
+             ValidIssuer = builder.Configuration["Jwt:Issuer"],
+             ValidAudience = builder.Configuration["Jwt:Audience"],
+             IssuerSigningKey = new SymmetricSecurityKey(
+     Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+             ClockSkew = TimeSpan.Zero
          };
          options.Events = new JwtBearerEvents
          {

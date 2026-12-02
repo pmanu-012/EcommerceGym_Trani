@@ -2,6 +2,7 @@
 @attribute [Authorize(Roles = "Cliente")]
 @inject CarritoService Carrito
 @inject PedidoService Pedidos
+@inject UbicacionService Ubicaciones
 @inject NavigationManager Nav
 
 <EncabezadoPagina Titulo="Checkout" />
@@ -20,8 +21,9 @@ else if (Carrito.Actual.Items.Count == 0)
     <a class="btn-bloque btn-oscuro" href="/">Ir al inicio</a>
 }
 else
-{
-    <EditForm Model="modelo" OnValidSubmit="Confirmar" class="formulario">
+{   // El formulario pasa a usar un EditContext, para que el mensaje de validación de la localidad 
+    // se actualice apenas elegís una
+    <EditForm EditContext="contexto" OnValidSubmit="Confirmar" class="formulario">
         <DataAnnotationsValidator />
 
         <h2 class="titulo-seccion">Dirección de envío</h2>
@@ -37,14 +39,19 @@ else
             <ValidationMessage For="() => modelo.Numero" />
         </div>
         <div class="campo">
-            <label>Ciudad</label>
-            <InputText @bind-Value="modelo.Ciudad" />
-            <ValidationMessage For="() => modelo.Ciudad" />
+            <label>Provincia</label>
+            <select @bind="idProvincia" @bind:after="CambioProvincia">
+                <option value="0">Seleccioná una provincia</option>
+                @foreach (var p in provincias)
+                {
+                    <option value="@p.Id">@p.Nombre</option>
+                }
+            </select>
         </div>
         <div class="campo">
-            <label>Provincia</label>
-            <InputText @bind-Value="modelo.Provincia" />
-            <ValidationMessage For="() => modelo.Provincia" />
+            <label>Localidad</label>
+            <SelectorLocalidad IdProvincia="idProvincia" Seleccionada="localidad" SeleccionadaChanged="ElegirLocalidad" />
+            <ValidationMessage For="() => modelo.IdLocalidad" />
         </div>
         <div class="campo">
             <label>Código postal</label>
@@ -76,6 +83,10 @@ else
 
 @code {
     private readonly CheckoutDto modelo = new();
+    private EditContext contexto = null!;
+    private List<OpcionDto> provincias = new();
+    private int idProvincia;
+    private LocalidadDto? localidad;
     private bool cargado;
     private bool enviando;
     private string? error;
@@ -83,9 +94,23 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        try { await Carrito.ObtenerAsync(); }
-        catch (Exception) { errorCarga = "No se pudo cargar tu carrito. Verificá tu conexión e intentá de nuevo."; }
-        cargado = true;
+         contexto = new EditContext(modelo);
+         try
+         {
+             await Carrito.ObtenerAsync();
+             provincias = await Ubicaciones.ProvinciasAsync();
+         }
+            catch (Exception) { errorCarga = "No se pudo cargar tu carrito. Verificá tu conexión e intentá de nuevo."; }
+            cargado = true;
+    }
+    // Al cambiar de provincia, la localidad elegida deja de valer
+    private void CambioProvincia() => ElegirLocalidad(null);
+
+    private void ElegirLocalidad(LocalidadDto? elegida)
+    {
+        localidad = elegida;
+        modelo.IdLocalidad = elegida?.IdLocalidad ?? 0;
+        contexto.NotifyFieldChanged(FieldIdentifier.Create(() => modelo.IdLocalidad));
     }
 
     private async Task Confirmar()

@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using EcommerceGym.Shared.DTOs;
+using EcommerceGym.Shared.Enums;
 
 namespace EcommerceGym.App.Services;
 
@@ -10,7 +11,8 @@ public class ProductoService
 
     public async Task<List<ProductoDto>> GetProductosAsync(
         int? idCategoria = null, int? idSubcategoria = null, string? buscar = null,
-        bool soloOfertas = false, string? orden = null)
+        bool soloOfertas = false, string? orden = null,
+        UsoProducto? uso = null, MaterialProducto? material = null, int? idDisciplina = null)
     {
         var qs = new List<string>();
         if (idCategoria.HasValue) qs.Add($"idCategoria={idCategoria}");
@@ -18,8 +20,11 @@ public class ProductoService
         if (!string.IsNullOrWhiteSpace(buscar)) qs.Add($"buscar={Uri.EscapeDataString(buscar)}");
         if (soloOfertas) qs.Add("soloOfertas=true");
         if (!string.IsNullOrWhiteSpace(orden)) qs.Add($"orden={orden}");
+        if (uso.HasValue) qs.Add($"uso={uso}");
+        if (material.HasValue) qs.Add($"material={material}");
+        if (idDisciplina.HasValue) qs.Add($"idDisciplina={idDisciplina}");
 
-        var url = "api/productos" + (qs.Count > 0 ? "?" + string.Join("&", qs) : "");
+    var url = "api/productos" + (qs.Count > 0 ? "?" + string.Join("&", qs) : "");
         return await _http.GetFromJsonAsync<List<ProductoDto>>(url) ?? new();
     }
 

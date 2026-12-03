@@ -11,6 +11,10 @@
     </div>
     <div class="cuerpo">
         <span class="nombre">@Producto.Nombre</span>
+        @if (Producto.Promedio.HasValue)
+        {
+            <span class="card-valoracion">★ @Formato.Promedio(Producto.Promedio.Value) (@Producto.CantidadResenas)</span>
+        }
         @if (Producto.EnOferta)
         {
             <span class="badge-oferta">@(Producto.PorcentajeDescuento)% OFF</span>

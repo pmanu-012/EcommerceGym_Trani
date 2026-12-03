@@ -28,6 +28,7 @@ public class ProductosController : ControllerBase
 [HttpGet]
     public async Task<ActionResult<List<ProductoDto>>> GetAll(
         int? idCategoria, int? idSubcategoria, string? buscar,
+        UsoProducto? uso, MaterialProducto? material, int? idDisciplina,
         bool soloOfertas = false, string? orden = null)
     {
         var query = _db.Productos.AsNoTracking().Where(p => p.Activo);
@@ -47,11 +48,26 @@ public class ProductosController : ControllerBase
         if (soloOfertas)
             query = query.Where(p => p.PrecioOferta != null);
 
+        if (uso.HasValue)
+            query = query.Where(p => p.Uso == uso.Value);
+        
+        if (material.HasValue)
+            query = query.Where(p => p.Material == material.Value);
+        
+        if (idDisciplina.HasValue)
+            query = query.Where(p => p.ProductoDisciplinas.Any(d => d.IdDisciplina == idDisciplina.Value));
+
         query = orden switch
         {
             "precio_asc" => query.OrderBy(p => p.PrecioOferta ?? p.Precio),
             "precio_desc" => query.OrderByDescending(p => p.PrecioOferta ?? p.Precio),
             "recientes" => query.OrderByDescending(p => p.IdProducto),
+            "valorados" => query // los productos más valorados primero, luego los más comentados, luego por nombre.
+                 .OrderByDescending(p => _db.ResenasProducto
+                     .Where(r => r.IdProducto == p.IdProducto)
+                     .Average(r => (double?)r.Calificacion) ?? 0)
+                 .ThenByDescending(p => _db.ResenasProducto.Count(r => r.IdProducto == p.IdProducto))
+                 .ThenBy(p => p.Nombre),
             _ => query.OrderBy(p => p.Nombre)
         };
 
@@ -65,7 +81,11 @@ public class ProductosController : ControllerBase
                 Stock = p.Stock,
                 ImagenUrl = p.ImagenUrl,
                 Categoria = p.Subcategoria.Categoria.Nombre,
-                Subcategoria = p.Subcategoria.Nombre
+                Subcategoria = p.Subcategoria.Nombre,
+                Promedio = _db.ResenasProducto
+                   .Where(r => r.IdProducto == p.IdProducto)
+                   .Average(r => (double?)r.Calificacion),
+                CantidadResenas = _db.ResenasProducto.Count(r => r.IdProducto == p.IdProducto)
             })
             .ToListAsync();
     }

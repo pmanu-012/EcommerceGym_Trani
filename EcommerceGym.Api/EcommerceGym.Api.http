@@ -406,3 +406,22 @@ Authorization: Bearer {{loginCliente.response.body.$.token}}
 ###
 DELETE {{host}}/api/resenas-plataforma/{{general.response.body.$.idResena}}
 Authorization: Bearer {{loginCliente.response.body.$.token}}
+
+### Importar provincias y localidades desde Georef (admin; tarda unos segundos)
+POST {{host}}/api/ubicaciones/importar
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Provincias
+GET {{host}}/api/ubicaciones/provincias
+
+### Buscar localidades (usá el id de La Pampa que devuelve el request anterior)
+GET {{host}}/api/ubicaciones/localidades?idProvincia=1&buscar=santa
+
+### Filtros combinados
+GET {{host}}/api/productos?uso=Gimnasio&material=Acero
+
+### Mejor valorados
+GET {{host}}/api/productos?orden=valorados
+
+### Por disciplina (id de /api/catalogos/disciplinas)
+GET {{host}}/api/productos?idDisciplina=1

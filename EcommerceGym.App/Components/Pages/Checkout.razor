@@ -99,6 +99,8 @@ else
          {
              await Carrito.ObtenerAsync();
              provincias = await Ubicaciones.ProvinciasAsync();
+             if (provincias.Count == 0)
+                 errorCarga = "Todavía no hay provincias cargadas. Intentá de nuevo más tarde.";
          }
             catch (Exception) { errorCarga = "No se pudo cargar tu carrito. Verificá tu conexión e intentá de nuevo."; }
             cargado = true;

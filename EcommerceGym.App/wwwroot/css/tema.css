@@ -1494,3 +1494,48 @@ html, body {
     border-radius: 10px;
     padding: .45rem .8rem;
 }
+
+/* Filtros del catálogo */
+.btn-filtros {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    flex-shrink: 0;
+    padding: .55rem .8rem;
+    font-size: .9rem;
+    color: var(--carbon);
+    background: #fff;
+    border: 1px solid #d5d8dd;
+    border-radius: 10px;
+}
+
+    .btn-filtros.activo {
+        border-color: var(--naranja);
+        color: var(--naranja);
+        font-weight: 600;
+    }
+
+.panel-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    background: #fff;
+    border-radius: var(--radio);
+    padding: .8rem;
+    margin-bottom: 1rem;
+}
+
+    .panel-filtros label {
+        font-size: .8rem;
+        color: var(--gris-texto);
+        margin-top: .3rem;
+    }
+
+    .panel-filtros .select-filtro {
+        flex: none;
+    }
+
+.card-valoracion {
+    font-size: .75rem;
+    color: var(--gris-texto);
+}

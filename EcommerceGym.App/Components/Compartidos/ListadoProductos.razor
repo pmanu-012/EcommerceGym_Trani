@@ -2,23 +2,71 @@
 @inject CategoriaService Categorias
 
 <div class="barra-filtros">
-    @if (subcategorias is { Count: > 0 })
-    {
-        <select class="select-filtro" @bind="idSubcategoria" @bind:after="Cargar">
-            <option value="">Todas las subcategorías</option>
-            @foreach (var s in subcategorias)
-            {
-                <option value="@s.IdSubcategoria">@s.Nombre</option>
-            }
-        </select>
-    }
+    <button type="button" class="btn-filtros @(FiltrosActivos > 0 ? "activo" : null)"
+            @onclick="() => panelAbierto = !panelAbierto">
+        <Icono Nombre="filtro" Tamano="18" />
+        <span>Filtros@(FiltrosActivos > 0 ? $" ({FiltrosActivos})" : "")</span>
+    </button>
     <select class="select-filtro" @bind="orden" @bind:after="Cargar">
         <option value="">Nombre (A-Z)</option>
-        <option value="precio_asc">Precio: menor a mayor</option>
-        <option value="precio_desc">Precio: mayor a menor</option>
+        <option value="precio_asc">Menor precio</option>
+        <option value="precio_desc">Mayor precio</option>
         <option value="recientes">Más nuevos</option>
+        <option value="valorados">Mejor valorados</option>
     </select>
 </div>
+
+@if (panelAbierto)
+{
+    <div class="panel-filtros">
+        @if (subcategorias is { Count: > 0 })
+        {
+            <label>Subcategoría</label>
+            <select class="select-filtro" @bind="idSubcategoria" @bind:after="Cargar">
+                <option value="">Todas</option>
+                @foreach (var s in subcategorias)
+                {
+                    <option value="@s.IdSubcategoria">@s.Nombre</option>
+                }
+            </select>
+        }
+
+        <label>Uso</label>
+        <select class="select-filtro" @bind="uso" @bind:after="Cargar">
+            <option value="">Todos</option>
+            @foreach (var u in Enum.GetValues<UsoProducto>())
+            {
+                <option value="@u">@Formato.Legible(u.ToString())</option>
+            }
+        </select>
+
+        <label>Material</label>
+        <select class="select-filtro" @bind="material" @bind:after="Cargar">
+            <option value="">Todos</option>
+            @foreach (var m in Enum.GetValues<MaterialProducto>())
+            {
+                <option value="@m">@Formato.Legible(m.ToString())</option>
+            }
+        </select>
+
+        @if (disciplinas.Count > 0)
+        {
+            <label>Disciplina</label>
+            <select class="select-filtro" @bind="idDisciplina" @bind:after="Cargar">
+                <option value="">Todas</option>
+                @foreach (var d in disciplinas)
+                {
+                    <option value="@d.Id">@d.Nombre</option>
+                }
+            </select>
+        }
+
+        @if (FiltrosActivos > 0)
+        {
+            <button type="button" class="btn-link" @onclick="Limpiar">Limpiar filtros</button>
+        }
+    </div>
+}
 
 @if (error is not null)
 {
@@ -49,8 +97,13 @@ else
 
     private List<ProductoDto>? productos;
     private List<SubcategoriaDto>? subcategorias;
+    private List<OpcionDto> disciplinas = new();
     private int? idSubcategoria;
+    private UsoProducto? uso;
+    private MaterialProducto? material;
+    private int? idDisciplina;
     private string orden = string.Empty;
+    private bool panelAbierto;
     private string? error;
 
     private bool inicializado;
@@ -58,9 +111,19 @@ else
     private bool ultimoSoloOfertas;
     private string? ultimaBusqueda;
 
+    private int FiltrosActivos =>
+        (idSubcategoria.HasValue ? 1 : 0) + (uso.HasValue ? 1 : 0) +
+        (material.HasValue ? 1 : 0) + (idDisciplina.HasValue ? 1 : 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { disciplinas = await Categorias.GetDisciplinasAsync(); }
+        catch (Exception) { /* sin filtro de disciplina */ }
+    }
+
     protected override async Task OnParametersSetAsync()
     {
-        // Solo recarga si cambió algún parámetro
+        // Solo recarga si cambió la categoría, el modo ofertas o la búsqueda
         if (inicializado && ultimaCategoria == IdCategoria && ultimoSoloOfertas == SoloOfertas && ultimaBusqueda == Buscar)
             return;
 
@@ -69,7 +132,7 @@ else
         ultimoSoloOfertas = SoloOfertas;
         ultimaBusqueda = Buscar;
 
-        idSubcategoria = null;
+        idSubcategoria = null; uso = null; material = null; idDisciplina = null;
         subcategorias = null;
         productos = null;
 
@@ -89,6 +152,12 @@ else
         await Cargar();
     }
 
+    private async Task Limpiar()
+    {
+        idSubcategoria = null; uso = null; material = null; idDisciplina = null;
+        await Cargar();
+    }
+
     private async Task Cargar()
     {
         error = null;
@@ -96,7 +165,8 @@ else
         {
             productos = await Productos.GetProductosAsync(
                 IdCategoria, idSubcategoria, Buscar, SoloOfertas,
-                string.IsNullOrEmpty(orden) ? null : orden);
+                string.IsNullOrEmpty(orden) ? null : orden,
+                uso, material, idDisciplina);
         }
         catch (Exception)
         {

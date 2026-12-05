@@ -7,6 +7,10 @@
     <div class="avatar"><Icono Nombre="person" Tamano="56" /></div>
     <h1>@Auth.Sesion?.Nombre @Auth.Sesion?.Apellido</h1>
     <p class="email">@Auth.Sesion?.Email</p>
+    @if (!string.IsNullOrEmpty(Auth.Sesion?.Telefono))
+    {
+        <p class="email">@Auth.Sesion.Telefono</p>
+    }
     <span class="badge-rol">@Auth.Sesion?.Rol</span>
 </div>
 

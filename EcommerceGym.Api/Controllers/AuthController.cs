@@ -80,6 +80,7 @@ public class AuthController : ControllerBase
         Nombre = u.Nombre,
         Apellido = u.Apellido,
         Email = u.Email,
+        Telefono = u.Telefono,
         Rol = rol
     };
 }
